@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dragon Tiger - Master Admin Panel</title>
+<style>
+    /* =========================================
+       ADMIN PANEL CSS (PREMIUM DARK UI)
+    ========================================= */
+    :root { --bg-dark: #0f172a; --bg-panel: #1e293b; --primary: #fbbf24; --text: #f8fafc; --danger: #ef4444; --success: #22c55e; }
+    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-dark); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+    
+    /* Login Screen */
+    #admin-login { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+    .login-box { background: var(--bg-panel); padding: 30px; border-radius: 10px; border: 2px solid var(--primary); text-align: center; width: 300px; box-shadow: 0 0 20px rgba(251, 191, 36, 0.2); }
+    .login-box h2 { color: var(--primary); margin-top: 0; }
+    .input-field { width: 100%; padding: 10px; margin: 10px 0; background: #0f172a; border: 1px solid #334155; color: white; border-radius: 5px; box-sizing: border-box; }
+    .btn { background: var(--primary); color: #000; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.2s; }
+    .btn:hover { background: #f59e0b; transform: scale(0.98); }
+    
+    /* Layout */
+    #admin-dashboard { display: none; width: 100%; height: 100%; }
+    .sidebar { width: 250px; background: var(--bg-panel); padding: 20px 0; border-right: 1px solid #334155; display: flex; flex-direction: column; }
+    .logo { text-align: center; color: var(--primary); font-size: 24px; font-weight: bold; margin-bottom: 30px; border-bottom: 1px solid #334155; padding-bottom: 15px; }
+    .nav-btn { background: none; border: none; color: #cbd5e1; padding: 15px 20px; text-align: left; font-size: 16px; cursor: pointer; transition: 0.2s; border-left: 4px solid transparent; }
+    .nav-btn:hover, .nav-btn.active { background: #334155; color: var(--primary); border-left-color: var(--primary); }
+    .content { flex: 1; padding: 20px; overflow-y: auto; }
+    .section-title { color: var(--primary); border-bottom: 2px solid #334155; padding-bottom: 10px; margin-top: 0; }
+    
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .stat-card { background: var(--bg-panel); padding: 20px; border-radius: 10px; border: 1px solid #334155; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .stat-card h3 { margin: 0 0 10px 0; color: #cbd5e1; font-size: 16px; }
+    .stat-card .val { font-size: 24px; font-weight: bold; color: var(--primary); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; background: var(--bg-panel); border-radius: 10px; overflow: hidden; margin-top: 15px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
+    th { background: #0f172a; color: var(--primary); font-size: 14px; text-transform: uppercase; }
+    tr:hover { background: rgba(255,255,255,0.05); }
+    
+    /* Controls & Buttons */
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; margin-right: 5px; color: white;}
+    .bg-green { background: var(--success); } .bg-red { background: var(--danger); } .bg-blue { background: #3b82f6; }
+    .control-panel { background: var(--bg-panel); padding: 20px; border-radius: 10px; border: 1px solid #334155; margin-bottom: 20px; }
+    .control-group { margin-bottom: 15px; }
+    .control-group label { display: block; margin-bottom: 5px; color: var(--primary); font-weight: bold; }
+    .badge { padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; }
+    .badge-Pending { background: #f59e0b; color: #000; } .badge-Approved { background: var(--success); color: #fff; } .badge-Rejected { background: var(--danger); color: #fff; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        #admin-dashboard { flex-direction: column; }
+        .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid #334155; padding: 10px 0; }
+        .nav-btn { display: inline-block; width: auto; padding: 10px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- ADMIN LOGIN -->
+<div id="admin-login">
+    <div class="login-box">
+        <h2>MASTER ADMIN</h2>
+        <input type="password" id="admin-pass-input" class="input-field" placeholder="Enter Admin Password">
+        <button class="btn" onclick="loginAdmin()">LOGIN</button>
+        <p style="font-size: 12px; color: #888;">Default Pass: 2580</p>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="admin-dashboard">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">DT ADMIN 👑</div>
+        <button class="nav-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+        <button class="nav-btn" onclick="switchTab('game-control')">🎮 Game Rigging</button>
+        <button class="nav-btn" onclick="switchTab('users')">👥 Manage Users</button>
+        <button class="nav-btn" onclick="switchTab('transactions')">💸 Transactions</button>
+        <button class="nav-btn" onclick="switchTab('settings')">⚙️ Settings</button>
+        <button class="nav-btn" style="margin-top: auto; color: var(--danger);" onclick="logoutAdmin()">🚪 Logout</button>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content">
+        
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-content">
+            <h2 class="section-title">Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Total Users</h3><div class="val" id="stat-users">0</div></div>
+                <div class="stat-card"><h3>Users Total Wallet</h3><div class="val" id="stat-wallet">₹0</div></div>
+                <div class="stat-card"><h3>Admin Profit / Loss</h3><div class="val" id="stat-profit">₹0</div></div>
+                <div class="stat-card"><h3>Pending Requests</h3><div class="val" id="stat-pending">0</div></div>
+            </div>
+            
+            <div class="control-panel">
+                <h3>Live Game Status</h3>
+                <p>Current Mode: <strong id="live-mode" style="color:var(--primary); text-transform:uppercase;">Fair</strong></p>
+                <p>Total Bets Placed System-wide: <strong id="live-bets">₹0</strong></p>
+                <p>Total Payouts System-wide: <strong id="live-payouts">₹0</strong></p>
+            </div>
+        </div>
+
+        <!-- GAME CONTROL TAB -->
+        <div id="tab-game-control" class="tab-content" style="display:none;">
+            <h2 class="section-title">Live Game Control (Rigging)</h2>
+            <div class="control-panel">
+                <div class="control-group">
+                    <label>Set Game Winning Condition</label>
+                    <select id="game-mode-select" class="input-field">
+                        <option value="fair">🟢 Fair Play (Random)</option>
+                        <option value="auto">🤖 Auto Smart Mode (Win vs Loss Ratio)</option>
+                        <option value="dragon">🐉 Force DRAGON Win</option>
+                        <option value="tiger">🐯 Force TIGER Win</option>
+                        <option value="tie">⚔️ Force TIE (8x Payout)</option>
+                    </select>
+                </div>
+                <div class="control-group" id="auto-settings" style="display:none;">
+                    <label>Auto Mode: Target Admin Profit (%)</label>
+                    <input type="number" id="target-profit" class="input-field" placeholder="Example: 20 for 20% profit">
+                    <small style="color:gray;">If profit drops below this %, system automatically makes the side with lowest bets win.</small>
+                </div>
+                <button class="btn" onclick="saveGameControl()">Update Live Game Logic</button>
+            </div>
+            <button class="btn bg-red" onclick="resetGameHistory()">Clear Game History Bar</button>
+        </div>
+
+        <!-- USERS TAB -->
+        <div id="tab-users" class="tab-content" style="display:none;">
+            <h2 class="section-title">User Management</h2>
+            <input type="text" id="user-search" class="input-field" placeholder="Search by Mobile Number..." oninput="renderUsers()">
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead><tr><th>Mobile No</th><th>Name</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="users-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TRANSACTIONS TAB -->
+        <div id="tab-transactions" class="tab-content" style="display:none;">
+            <h2 class="section-title">Deposit & Withdraw Requests</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead><tr><th>Date</th><th>User Mobile</th><th>Type</th><th>Amount</th><th>Details (UPI/UTR)</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="tx-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="tab-settings" class="tab-content" style="display:none;">
+            <h2 class="section-title">System Settings</h2>
+            <div class="stats-grid">
+                <div class="control-panel">
+                    <div class="control-group">
+                        <label>Admin Receive UPI ID</label>
+                        <input type="text" id="set-upi" class="input-field">
+                    </div>
+                    <div class="control-group">
+                        <label>Minimum Deposit (₹)</label>
+                        <input type="number" id="set-min-dep" class="input-field">
+                    </div>
+                    <div class="control-group">
+                        <label>Minimum Withdraw (₹)</label>
+                        <input type="number" id="set-min-with" class="input-field">
+                    </div>
+                    <button class="btn" onclick="saveSystemSettings()">Save Settings</button>
+                </div>
+                <div class="control-panel">
+                    <div class="control-group">
+                        <label>Change Admin Password</label>
+                        <input type="text" id="set-admin-pass" class="input-field" placeholder="New Password">
+                        <button class="btn bg-blue" style="margin-top:10px;" onclick="changeAdminPass()">Update Password</button>
+                    </div>
+                    <hr style="border-color: #334155; margin:20px 0;">
+                    <h3 style="color:var(--danger)">Danger Zone</h3>
+                    <button class="btn bg-red" onclick="factoryReset()">⚠️ Format / Reset All Data</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+/* =========================================
+   DATABASE CONNECTION HELPER
+========================================= */
+function getDB(key) { try { return JSON.parse(localStorage.getItem(key)); } catch(e) { return null; } }
+function setDB(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+// Initialize missing DB tables safely
+if(!getDB('adminPass')) setDB('adminPass', '2580'); 
+if(!getDB('settings')) setDB('settings', { upi: 'admin@ybl', minDep: 100, minWith: 500, gameControl: 'fair', targetProfit: 20 });
+
+/* =========================================
+   AUTH LOGIC
+========================================= */
+document.addEventListener("DOMContentLoaded", () => {
+    if(sessionStorage.getItem('admin_logged') === 'true') {
+        document.getElementById('admin-login').style.display = 'none';
+        document.getElementById('admin-dashboard').style.display = 'flex';
+        initAdmin();
+    }
+});
+
+function loginAdmin() {
+    let input = document.getElementById('admin-pass-input').value;
+    let actualPass = getDB('adminPass');
+    if(input === actualPass) {
+        sessionStorage.setItem('admin_logged', 'true');
+        document.getElementById('admin-login').style.display = 'none';
+        document.getElementById('admin-dashboard').style.display = 'flex';
+        initAdmin();
+    } else {
+        alert("Incorrect Admin Password!");
+    }
+}
+
+function logoutAdmin() {
+    sessionStorage.removeItem('admin_logged');
+    window.location.reload();
+}
+
+/* =========================================
+   NAVIGATION & UI
+========================================= */
+let refreshInterval;
+
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    
+    document.getElementById('tab-' + tabId).style.display = 'block';
+    event.target.classList.add('active');
+    
+    refreshData();
+}
+
+function initAdmin() {
+    document.getElementById('game-mode-select').addEventListener('change', function() {
+        document.getElementById('auto-settings').style.display = (this.value === 'auto') ? 'block' : 'none';
+    });
+    refreshData();
+    // Auto refresh data every 3 seconds to keep sync with User App
+    refreshInterval = setInterval(refreshData, 3000);
+}
+
+function refreshData() {
+    let settings = getDB('settings');
+    let adminStats = getDB('adminStats') || { totalBets: 0, totalPayouts: 0 };
+    let users = getDB('users') || {};
+    let txs = getDB('transactions') || [];
+    
+    // Update Dashboard Stats
+    let totalUsers = Object.keys(users).length;
+    let totalWallet = Object.values(users).reduce((sum, u) => sum + (u.balance || 0), 0);
+    let profit = adminStats.totalBets - adminStats.totalPayouts;
+    let pendingTxs = txs.filter(t => t.status === 'Pending').length;
+
+    document.getElementById('stat-users').innerText = totalUsers;
+    document.getElementById('stat-wallet').innerText = '₹' + totalWallet;
+    document.getElementById('stat-profit').innerText = '₹' + profit;
+    document.getElementById('stat-profit').style.color = profit >= 0 ? 'var(--success)' : 'var(--danger)';
+    document.getElementById('stat-pending').innerText = pendingTxs;
+    
+    document.getElementById('live-mode').innerText = settings.gameControl;
+    document.getElementById('live-bets').innerText = '₹' + adminStats.totalBets;
+    document.getElementById('live-payouts').innerText = '₹' + adminStats.totalPayouts;
+
+    // Refresh Active Tabs Only to prevent input focus loss
+    if(document.getElementById('tab-users').style.display !== 'none' && document.getElementById('user-search').value === "") renderUsers();
+    if(document.getElementById('tab-transactions').style.display !== 'none') renderTransactions();
+    
+    // Pre-fill settings inputs if not focused
+    if(document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") {
+        document.getElementById('set-upi').value = settings.upi;
+        document.getElementById('set-min-dep').value = settings.minDep;
+        document.getElementById('set-min-with').value = settings.minWith;
+        document.getElementById('game-mode-select').value = settings.gameControl;
+        document.getElementById('target-profit').value = settings.targetProfit;
+        document.getElementById('auto-settings').style.display = (settings.gameControl === 'auto') ? 'block' : 'none';
+    }
+}
+
+/* =========================================
+   GAME CONTROL (RIGGING)
+========================================= */
+function saveGameControl() {
+    let mode = document.getElementById('game-mode-select').value;
+    let targetP = parseInt(document.getElementById('target-profit').value) || 20;
+    
+    let settings = getDB('settings');
+    settings.gameControl = mode;
+    settings.targetProfit = targetP;
+    setDB('settings', settings);
+    alert("Live Game Logic Updated Successfully!");
+    refreshData();
+}
+
+function resetGameHistory() {
+    if(confirm("Clear the Live Results (Ball History) on the User App?")) {
+        setDB('gameHistory', []);
+        alert("History Cleared!");
+    }
+}
+
+/* =========================================
+   USER MANAGEMENT
+========================================= */
+function renderUsers() {
+    let users = getDB('users') || {};
+    let search = document.getElementById('user-search').value.toLowerCase();
+    let tbody = document.getElementById('users-table-body');
+    tbody.innerHTML = "";
+
+    for(let id in users) {
+        let u = users[id];
+        if(id.includes(search) || u.name.toLowerCase().includes(search)) {
+            let statusText = u.isBlocked ? `<span style="color:var(--danger)">Blocked</span>` : `<span style="color:var(--success)">Active</span>`;
+            
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${id}</td>
+                <td>${u.name}</td>
+                <td style="color:var(--primary); font-weight:bold;">₹${u.balance}</td>
+                <td>${statusText}</td>
+                <td>
+                    <button class="btn-sm bg-blue" onclick="editUserBalance('${id}')">Edit Bal</button>
+                    <button class="btn-sm ${u.isBlocked ? 'bg-green' : 'bg-red'}" onclick="toggleBlockUser('${id}')">${u.isBlocked ? 'Unblock' : 'Block'}</button>
+                    <button class="btn-sm bg-red" onclick="deleteUser('${id}')">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+    }
+}
+
+function editUserBalance(mobile) {
+    let users = getDB('users');
+    let current = users[mobile].balance;
+    let newBal = prompt(`Enter new balance for ${users[mobile].name} (${mobile}):`, current);
+    
+    if(newBal !== null && !isNaN(newBal)) {
+        users[mobile].balance = parseInt(newBal);
+        setDB('users', users);
+        renderUsers();
+    }
+}
+
+function toggleBlockUser(mobile) {
+    let users = getDB('users');
+    users[mobile].isBlocked = !users[mobile].isBlocked;
+    // If blocked, log them out locally
+    if(users[mobile].isBlocked) users[mobile].isLoggedIn = false;
+    setDB('users', users);
+    renderUsers();
+}
+
+function deleteUser(mobile) {
+    if(confirm(`Are you sure you want to completely delete user ${mobile}?`)) {
+        let users = getDB('users');
+        delete users[mobile];
+        setDB('users', users);
+        renderUsers();
+    }
+}
+
+/* =========================================
+   TRANSACTION MANAGEMENT
+========================================= */
+function renderTransactions() {
+    let txs = getDB('transactions') || [];
+    let tbody = document.getElementById('tx-table-body');
+    tbody.innerHTML = "";
+    
+    // Sort by newest first
+    txs.reverse().forEach(t => {
+        let actionBtn = "";
+        if(t.status === 'Pending') {
+            actionBtn = `
+                <button class="btn-sm bg-green" onclick="processTx(${t.id}, 'Approved')">Approve</button>
+                <button class="btn-sm bg-red" onclick="processTx(${t.id}, 'Rejected')">Reject</button>
+            `;
+        }
+
+        let typeColor = t.type === 'Deposit' ? 'color:var(--success)' : 'color:var(--danger)';
+        
+        let tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${t.date}</td>
+            <td>${t.userId}</td>
+            <td style="${typeColor}; font-weight:bold;">${t.type}</td>
+            <td>₹${t.amount}</td>
+            <td style="font-size:12px; color:#aaa;">${t.detail}</td>
+            <td><span class="badge badge-${t.status}">${t.status}</span></td>
+            <td>${actionBtn}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function processTx(txId, newStatus) {
+    let txs = getDB('transactions') || [];
+    let users = getDB('users') || {};
+    
+    let txIndex = txs.findIndex(t => t.id === txId);
+    if(txIndex === -1) return;
+    
+    let tx = txs[txIndex];
+    
+    if(confirm(`Are you sure you want to ${newStatus} this ${tx.type} of ₹${tx.amount}?`)) {
+        
+        // Handle Balance Logic
+        if(tx.type === 'Deposit' && newStatus === 'Approved') {
+            if(users[tx.userId]) users[tx.userId].balance += tx.amount; // Give money to user
+        }
+        else if (tx.type === 'Withdraw' && newStatus === 'Rejected') {
+            if(users[tx.userId]) users[tx.userId].balance += tx.amount; // Refund money to user (was deducted on request)
+        }
+        
+        // Save Updates
+        tx.status = newStatus;
+        txs[txIndex] = tx;
+        setDB('transactions', txs);
+        setDB('users', users);
+        
+        renderTransactions();
+    }
+}
+
+/* =========================================
+   SYSTEM SETTINGS
+========================================= */
+function saveSystemSettings() {
+    let upi = document.getElementById('set-upi').value;
+    let minDep = parseInt(document.getElementById('set-min-dep').value) || 100;
+    let minWith = parseInt(document.getElementById('set-min-with').value) || 500;
+    
+    let settings = getDB('settings');
+    settings.upi = upi;
+    settings.minDep = minDep;
+    settings.minWith = minWith;
+    
+    setDB('settings', settings);
+    alert("System Settings Saved!");
+}
+
+function changeAdminPass() {
+    let newPass = document.getElementById('set-admin-pass').value.trim();
+    if(newPass.length < 4) return alert("Password must be at least 4 characters!");
+    
+    setDB('adminPass', newPass);
+    document.getElementById('set-admin-pass').value = "";
+    alert("Admin Password Updated! Please remember it.");
+}
+
+function factoryReset() {
+    let code = prompt("DANGER! This will delete ALL users, wallets, and transactions.\nType 'RESET' to confirm:");
+    if(code === 'RESET') {
+        localStorage.clear();
+        alert("All Data Wiped Successfully! Reloading...");
+        window.location.reload();
+    } else if (code !== null) {
+        alert("Action Cancelled. Incorrect confirmation code.");
+    }
+}
+</script>
+</body>
+</html>
